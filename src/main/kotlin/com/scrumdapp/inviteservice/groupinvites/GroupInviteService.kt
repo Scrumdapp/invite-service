@@ -53,8 +53,8 @@ class GroupInviteService(
         return invite.toResponseDto()
     }
 
-    fun acceptGroupInvite(token: String, dto: AcceptInviteDto) {
-        val invite = groupInviteRepository.findByToken(token)
+    fun acceptGroupInvite(dto: AcceptInviteDto) {
+        val invite = groupInviteRepository.findByToken(dto.token)
         if (invite == null || invite.isValid()) throw InviteNotFoundException()
         if (!encryptionService.matches(dto.password, invite.passwordHash)) throw InvalidPasswordException()
 

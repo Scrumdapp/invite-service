@@ -62,8 +62,8 @@ class TribeInviteService(
         tribeInviteRepository.deleteById(inviteId)
     }
 
-    fun acceptTribeInvite(token: String, dto: AcceptInviteDto) {
-        val invite = tribeInviteRepository.findByToken(token)
+    fun acceptTribeInvite(dto: AcceptInviteDto) {
+        val invite = tribeInviteRepository.findByToken(dto.token)
         if (invite == null || !invite.isValid()) {
             throw InviteNotFoundException()
         }

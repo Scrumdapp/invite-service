@@ -50,12 +50,11 @@ class TribeInviteController(
         return tribeInviteService.getTribeInvite(token)
     }
 
-    @PostMapping("/accept/{token}")
+    @PostMapping("/accept")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun acceptTribeInvite(
-        @PathVariable("token") token: String,
         @Valid @RequestBody dto: AcceptInviteDto
     ) {
-        tribeInviteService.acceptTribeInvite(token, dto)
+        tribeInviteService.acceptTribeInvite(dto)
     }
 }

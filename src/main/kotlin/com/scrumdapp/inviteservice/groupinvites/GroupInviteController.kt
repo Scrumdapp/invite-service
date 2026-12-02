@@ -46,13 +46,12 @@ class InviteController(
         return inviteService.getGroupInviteByToken(token)
     }
 
-    @PostMapping("/accept/{token}")
+    @PostMapping("/accept")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun accept(
-        @PathVariable token: String,
         @RequestBody @Valid dto: AcceptInviteDto,
     ) {
-        inviteService.acceptGroupInvite(token, dto)
+        inviteService.acceptGroupInvite(dto)
     }
 
     @DeleteMapping("/{groupId}")
