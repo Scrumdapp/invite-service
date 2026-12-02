@@ -1,21 +1,16 @@
 package com.scrumdapp.inviteservice.groupinvites
 
-import com.scrumdapp.inviteservice.exceptions.BadRequestException
-import com.scrumdapp.inviteservice.exceptions.ForbiddenException
-import com.scrumdapp.inviteservice.exceptions.NotFoundException
-import com.scrumdapp.inviteservice.exceptions.UnauthorizedException
-import com.scrumdapp.inviteservice.groupinvites.dto.AcceptInviteDto
-import com.scrumdapp.inviteservice.groupinvites.dto.CreateInviteDto
+import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationException
+import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationFieldError
+import com.scrumdapp.inviteservice.common.AcceptInviteDto
+import com.scrumdapp.inviteservice.common.CreateInviteDto
 import com.scrumdapp.inviteservice.groupinvites.dto.GroupInviteResponse
 import com.scrumdapp.inviteservice.encryption.EncryptionService
-import com.scrumdapp.inviteservice.exceptions.ServerException
-import com.scrumdapp.inviteservice.safetycodes.SafetyCodeService
-import com.scrumdapp.passportplugin.jwt.PassportContent
-import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.MediaType
+import com.scrumdapp.inviteservice.exceptions.InvalidPasswordException
+import com.scrumdapp.inviteservice.exceptions.InviteNotFoundException
+import com.scrumdapp.inviteservice.requests.groups.GroupServiceRequests
+import com.scrumdapp.inviteservice.utils.localDateTimeOfString
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestClient
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -23,73 +18,52 @@ import java.time.ZoneId
 class GroupInviteService(
     private val groupInviteRepository: GroupInviteRepository,
     private val encryptionService: EncryptionService,
-    private val safetyCodeService: SafetyCodeService
+    private val groupServiceRequests: GroupServiceRequests,
 ) {
-    private val restClient = RestClient.create()
+    fun createGroupInvite(groupId: Long, dto: CreateInviteDto): GroupInviteResponse {
+        val now = LocalDateTime.now(ZoneId.of("UTC"))
+        val parsedTime = localDateTimeOfString(dto.expiresAt)
 
-    @Value("\${group.service.url}")
-    private lateinit var groupServiceUrl: String
-
-    fun createInvite(groupId: Long, dto: CreateInviteDto): GroupInviteResponse {
-        val now = LocalDateTime.now()
-        val parsedInstant = Instant.parse(dto.expiresAt)
-        val parsedTime = LocalDateTime.ofInstant(parsedInstant, ZoneId.of("UTC"))
-
-        if (parsedTime.isBefore(now) || parsedTime.isAfter(now.plusDays(7)))
-            throw BadRequestException(message = "Expires at can only be a maximum of 7 days in the future")
+        if (parsedTime.isBefore(now) || parsedTime.isAfter(now.plusDays(7))) {
+            throw ValidationException(
+                listOf(
+                    ValidationFieldError(
+                        "expiresAt",
+                        "errors.validation.expiresAt.invalid"
+                    )
+                )
+            )
+        }
 
         val passwordHash = encryptionService.encode(dto.password)
         val invite = dto.toEntity(groupId, passwordHash, parsedTime)
         val savedInvite = groupInviteRepository.save(invite)
+
         return savedInvite.toResponseDto()
     }
 
-    fun getInvitesByGroup(groupId: Long): List<GroupInviteResponse> {
+    fun getGroupInvites(groupId: Long): List<GroupInviteResponse> {
         return groupInviteRepository.findAllByGroupId(groupId).map { it.toResponseDto() }
     }
 
-    fun getInviteById(inviteId: Int, token: String): GroupInviteResponse {
-        val invite = groupInviteRepository.findById(inviteId)
-            .orElseThrow { NotFoundException("Invite not found") }
-        validateInvite(invite, token)
+    fun getGroupInviteByToken(token: String): GroupInviteResponse {
+        val invite = groupInviteRepository.findByToken(token)
+        if (invite == null || invite.isValid()) throw InviteNotFoundException()
+
         return invite.toResponseDto()
     }
 
-    fun acceptInvite(inviteId: Int, dto: AcceptInviteDto, authorization: String, userId: Long): Boolean {
-        val invite = groupInviteRepository.findById(inviteId)
-            .orElseThrow { NotFoundException("Invite not found") }
+    fun acceptGroupInvite(token: String, dto: AcceptInviteDto) {
+        val invite = groupInviteRepository.findByToken(token)
+        if (invite == null || invite.isValid()) throw InviteNotFoundException()
+        if (!encryptionService.matches(dto.password, invite.passwordHash)) throw InvalidPasswordException()
 
-        if (invite.expiresAt.isBefore(LocalDateTime.now())) {
-            throw BadRequestException("Invite has expired")
-        }
-
-        if (!encryptionService.matches(dto.password, invite.passwordHash)) throw BadRequestException("Invalid password")
-        validateInvite(invite, dto.token)
-
-        val safetyCode = safetyCodeService.createCode(invite)
-
-        val response = restClient.post()
-            .uri("$groupServiceUrl/groups/${invite.groupId}/users?token=$safetyCode")
-            .contentType(MediaType.APPLICATION_JSON)
-            .header("Authorization", authorization)
-            .body(mapOf("user_id" to userId))
-            .retrieve()
-            .onStatus({ it.is4xxClientError }) { _, response ->
-                throw ServerException("Something went wrong adding user to group")
-            }
-            .toBodilessEntity()
-        return true
+        groupServiceRequests.joinGroup(invite, invite.groupId)
     }
 
-    fun delete(inviteId: Int, passport: PassportContent) {
+    fun deleteGroupInvite(inviteId: Long) {
         val invite = groupInviteRepository.findById(inviteId)
-            .orElseThrow { NotFoundException("Invite not found") }
+            .orElseThrow { InviteNotFoundException() }
         groupInviteRepository.delete(invite)
-    }
-
-    private fun validateInvite(invite: GroupInvite, token: String) {
-        if (invite.token != token) throw UnauthorizedException("Invalid token")
-        if (!invite.isActive) throw ForbiddenException("Ïnvite has been deactivated or has expired")
-        if (invite.expiresAt.isBefore(LocalDateTime.now())) throw ForbiddenException("Ïnvite has been deactivated or has expired")
     }
 }

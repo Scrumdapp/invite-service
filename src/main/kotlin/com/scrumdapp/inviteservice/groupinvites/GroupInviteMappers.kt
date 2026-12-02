@@ -1,6 +1,6 @@
 package com.scrumdapp.inviteservice.groupinvites
 
-import com.scrumdapp.inviteservice.groupinvites.dto.CreateInviteDto
+import com.scrumdapp.inviteservice.common.CreateInviteDto
 import com.scrumdapp.inviteservice.groupinvites.dto.GroupInviteResponse
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
