@@ -2,6 +2,7 @@ package com.scrumdapp.inviteservice.tribeinvites
 
 import com.scrumdapp.inviteservice.common.AcceptInviteDto
 import com.scrumdapp.inviteservice.common.CreateInviteDto
+import com.scrumdapp.inviteservice.security.authorization.HasTribeAccess
 import com.scrumdapp.inviteservice.tribeinvites.dto.TribeInviteResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -21,6 +22,7 @@ class TribeInviteController(
     private val tribeInviteService: TribeInviteService
 ) {
     @GetMapping("/{tribeId}")
+    @HasTribeAccess
     fun getTribeInvites(
         @PathVariable("tribeId") tribeId: Long,
     ): List<TribeInviteResponse> {
@@ -28,6 +30,7 @@ class TribeInviteController(
     }
 
     @PostMapping("/{tribeId}")
+    @HasTribeAccess
     fun createTribeInvite(
         @PathVariable("tribeId") tribeId: Long,
         @Valid @RequestBody dto: CreateInviteDto
@@ -36,11 +39,13 @@ class TribeInviteController(
     }
 
     @DeleteMapping("/{tribeId}")
+    @HasTribeAccess
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteTribeInvite(
+        @PathVariable("tribeId") tribeId: Long,
         @RequestParam("inviteId", required = true) inviteId: Long
     ) {
-        return tribeInviteService.deleteTribeInvite(inviteId)
+        return tribeInviteService.deleteTribeInvite(tribeId, inviteId)
     }
 
     @GetMapping("/accept/{token}")

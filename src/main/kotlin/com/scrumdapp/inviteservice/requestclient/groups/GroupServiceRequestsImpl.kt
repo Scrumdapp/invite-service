@@ -1,8 +1,8 @@
-package com.scrumdapp.inviteservice.requests.groups
+package com.scrumdapp.inviteservice.requestclient.groups
 
 import com.scrumdapp.inviteservice.common.Invite
 import com.scrumdapp.inviteservice.safetycodes.SafetyCodeService
-import com.scrumdapp.inviteservice.requests.DownstreamRequestClient
+import com.scrumdapp.inviteservice.requestclient.DownstreamRequestClient
 import com.scrumdapp.passportplugin.jwt.PassportContent
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpMethod

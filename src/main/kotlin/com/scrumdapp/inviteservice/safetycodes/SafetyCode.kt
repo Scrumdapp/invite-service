@@ -19,7 +19,7 @@ class SafetyCode {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Int = 0
+    var id: Int = 0
 
     @Column(nullable = false)
     var code: String = ""

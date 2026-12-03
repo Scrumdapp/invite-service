@@ -1,7 +1,6 @@
-package com.scrumdapp.inviteservice.requests.tribes
+package com.scrumdapp.inviteservice.requestclient.tribes
 
-import com.scrumdapp.inviteservice.groupinvites.GroupInvite
-import com.scrumdapp.inviteservice.requests.DownstreamRequestClient
+import com.scrumdapp.inviteservice.requestclient.DownstreamRequestClient
 import com.scrumdapp.inviteservice.safetycodes.SafetyCodeService
 import com.scrumdapp.inviteservice.tribeinvites.TribeInvite
 import org.springframework.beans.factory.annotation.Value
@@ -15,12 +14,8 @@ class TribeServiceRequestsImpl(
     private val safetyCodeService: SafetyCodeService
 ): TribeServiceRequests {
 
-    override fun getUserTribes(): List<TribeOverviewResponse> {
+    override fun getTribes(): List<TribeOverviewResponse> {
         return client.performRequest(HttpMethod.GET, "$tribeServiceUrl/tribes")
-    }
-
-    override fun getTribeGroups(tribeId: Long): List<TribeServiceGroupResponse> {
-        return client.performRequest(HttpMethod.GET, "$tribeServiceUrl/tribes/$tribeId/groups")
     }
 
     override fun addTribeCoach(invite: TribeInvite, userId: Long): TribeServiceInviteResponse {

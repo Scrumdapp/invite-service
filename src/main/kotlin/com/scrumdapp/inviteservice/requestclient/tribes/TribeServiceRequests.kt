@@ -1,12 +1,10 @@
-package com.scrumdapp.inviteservice.requests.tribes
+package com.scrumdapp.inviteservice.requestclient.tribes
 
 import com.scrumdapp.inviteservice.tribeinvites.TribeInvite
 
 interface TribeServiceRequests {
 
-    fun getUserTribes(): List<TribeOverviewResponse>
-
-    fun getTribeGroups(tribeId: Long): List<TribeServiceGroupResponse>
+    fun getTribes(): List<TribeOverviewResponse>
 
     fun addTribeCoach(invite: TribeInvite, userId: Long): TribeServiceInviteResponse
 }

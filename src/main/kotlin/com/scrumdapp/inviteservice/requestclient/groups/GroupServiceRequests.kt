@@ -1,4 +1,4 @@
-package com.scrumdapp.inviteservice.requests.groups
+package com.scrumdapp.inviteservice.requestclient.groups
 
 import com.scrumdapp.inviteservice.common.Invite
 

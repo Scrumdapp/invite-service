@@ -7,8 +7,8 @@ import com.scrumdapp.inviteservice.exceptions.InvalidPasswordException
 import com.scrumdapp.inviteservice.exceptions.InviteNotFoundException
 import com.scrumdapp.inviteservice.common.AcceptInviteDto
 import com.scrumdapp.inviteservice.common.CreateInviteDto
-import com.scrumdapp.inviteservice.requests.groups.GroupServiceRequests
-import com.scrumdapp.inviteservice.requests.tribes.TribeServiceRequests
+import com.scrumdapp.inviteservice.requestclient.groups.GroupServiceRequests
+import com.scrumdapp.inviteservice.requestclient.tribes.TribeServiceRequests
 import com.scrumdapp.inviteservice.tribeinvites.dto.TribeInviteResponse
 import com.scrumdapp.inviteservice.utils.localDateTimeOfString
 import com.scrumdapp.passportplugin.jwt.PassportContent
@@ -58,7 +58,9 @@ class TribeInviteService(
         return invite.toInviteResponse()
     }
 
-    fun deleteTribeInvite(inviteId: Long) {
+    fun deleteTribeInvite(tribeId: Long, inviteId: Long) {
+        val invite = tribeInviteRepository.findById(inviteId).orElseThrow { InviteNotFoundException() }
+        if (invite.tribeId != inviteId) throw InviteNotFoundException()
         tribeInviteRepository.deleteById(inviteId)
     }
 
@@ -76,8 +78,8 @@ class TribeInviteService(
         val tribeResponse = tribeServiceRequests.addTribeCoach(invite, userId)
 
         // Candidate for optimization (:
-        for (id in tribeResponse.groupIds) {
-            groupServiceRequests.joinGroup(invite, id)
+        for (groupId in tribeResponse.groupIds) {
+            groupServiceRequests.joinGroup(invite, groupId)
         }
     }
 }

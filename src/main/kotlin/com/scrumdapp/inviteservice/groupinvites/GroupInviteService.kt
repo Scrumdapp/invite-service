@@ -8,7 +8,7 @@ import com.scrumdapp.inviteservice.groupinvites.dto.GroupInviteResponse
 import com.scrumdapp.inviteservice.encryption.EncryptionService
 import com.scrumdapp.inviteservice.exceptions.InvalidPasswordException
 import com.scrumdapp.inviteservice.exceptions.InviteNotFoundException
-import com.scrumdapp.inviteservice.requests.groups.GroupServiceRequests
+import com.scrumdapp.inviteservice.requestclient.groups.GroupServiceRequests
 import com.scrumdapp.inviteservice.utils.localDateTimeOfString
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -48,14 +48,14 @@ class GroupInviteService(
 
     fun getGroupInviteByToken(token: String): GroupInviteResponse {
         val invite = groupInviteRepository.findByToken(token)
-        if (invite == null || invite.isValid()) throw InviteNotFoundException()
+        if (invite == null || !invite.isValid()) throw InviteNotFoundException()
 
         return invite.toResponseDto()
     }
 
     fun acceptGroupInvite(dto: AcceptInviteDto) {
         val invite = groupInviteRepository.findByToken(dto.token)
-        if (invite == null || invite.isValid()) throw InviteNotFoundException()
+        if (invite == null || !invite.isValid()) throw InviteNotFoundException()
         if (!encryptionService.matches(dto.password, invite.passwordHash)) throw InvalidPasswordException()
 
         groupServiceRequests.joinGroup(invite, invite.groupId)

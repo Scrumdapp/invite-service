@@ -1,10 +1,9 @@
-package com.scrumdapp.inviteservice.requests.tribes
+package com.scrumdapp.inviteservice.requestclient.tribes
 
-data class TribeServiceInviteResponse(
+data class TribeOverviewResponse(
     val id: Long,
     val name: String,
     val backgroundPreference: String?,
     val groupCount: Int,
-    val groupIds: List<Long>,
     val isActive: Boolean,
 )

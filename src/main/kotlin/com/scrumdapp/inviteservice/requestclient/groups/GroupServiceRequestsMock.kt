@@ -1,4 +1,4 @@
-package com.scrumdapp.inviteservice.requests.groups
+package com.scrumdapp.inviteservice.requestclient.groups
 
 import com.scrumdapp.inviteservice.common.Invite
 import com.scrumdapp.inviteservice.safetycodes.SafetyCodeService
@@ -11,16 +11,17 @@ import org.springframework.stereotype.Service
 @Service
 @Primary
 @Profile("use-mock-service")
-class GroupServiceRequestsMock(
-    private val logger: Logger = LoggerFactory.getLogger(GroupServiceRequestsMock::class.java),
-    private val safetyCodeService: SafetyCodeService
-): GroupServiceRequests {
+class GroupServiceRequestsMock: GroupServiceRequests {
+
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     init {
         logger.info("Using mock service to emulate group service requests")
     }
 
     override fun joinGroup(invite: Invite, groupId: Long): GroupResponse {
+
+        logger.info("Sending request to join group $groupId, with id ${invite.id}")
         return GroupResponse(
             groupId,
             "Inner space",

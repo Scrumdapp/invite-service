@@ -31,7 +31,7 @@ class SecurityConfig(
                     .requestMatchers("/invites/groups/{groupId}").hasAuthority("COACH")
                     .requestMatchers("/invites/groups/accept/**").hasAnyAuthority("STUDENT", "COACH")
                     .requestMatchers("/invites/tribes/{inviteId}").hasAuthority("COACH")
-                    .requestMatchers("/invites/tribes/accept/**").hasAnyAuthority("STUDENT", "COACH")
+                    .requestMatchers("/invites/tribes/accept/**").hasAuthority("COACH")
                     .requestMatchers("/invites/safety").hasAnyAuthority("STUDENT", "COACH")
             }
         return http.build()
