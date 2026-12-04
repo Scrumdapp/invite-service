@@ -1,8 +1,6 @@
 package com.scrumdapp.inviteservice.safetycodes
 
-import com.scrumdapp.inviteservice.invites.GroupInvite
-import com.scrumdapp.inviteservice.safetycodes.SafetyCode
-import com.scrumdapp.inviteservice.safetycodes.SafetyCodeRepository
+import com.scrumdapp.inviteservice.common.Invite
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -13,12 +11,9 @@ class SafetyCodeService(
     @Value("\${safetycode.length}") private val codeLength: Int,
 ) {
 
-    fun createCode(invite: GroupInvite): String {
+    fun createCode(invite: Invite): String {
         val code = generateUrlSafeString(codeLength)
-        val safetyCode = SafetyCode().apply {
-            this.invite = invite
-            this.code = code
-        }
+        val safetyCode = SafetyCode(code, invite)
         repository.save(safetyCode)
         return code
     }

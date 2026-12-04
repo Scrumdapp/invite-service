@@ -3,6 +3,7 @@ plugins {
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.1.3"
     id("io.spring.dependency-management") version "1.1.7"
+    kotlin("plugin.jpa") version "2.4.21"
 }
 
 group = "com.scrumdapp"
@@ -24,6 +25,7 @@ repositories {
 }
 
 dependencies {
+    implementation("com.scrumdapp:error-handling-package:0.0.1")
     implementation("com.scrumdapp:passport-plugin:0.0.3")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -35,7 +37,8 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation ("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    testImplementation(kotlin("test"))
 }
 
 kotlin {
