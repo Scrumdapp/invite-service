@@ -1,0 +1,17 @@
+operations:
+  - create_table:
+      columns:
+        - name: id
+          type: bigint
+        - name: sage_step
+          type: integer
+        - name: status
+          type: smallint
+        - name: data
+          type: json
+      constraints:
+        - columns:
+            - id
+          name: pk_saga_state
+          type: primary_key
+      name: saga_state

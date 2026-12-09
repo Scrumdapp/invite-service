@@ -1,0 +1,6 @@
+operations:
+  - sql:
+      up: |
+        CREATE SEQUENCE IF NOT EXISTS saga_state_seq START WITH 1 INCREMENT BY 50;
+      down: |
+        DROP SEQUENCE IF EXISTS saga_state_seq;

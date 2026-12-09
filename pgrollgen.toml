@@ -1,0 +1,63 @@
+# pgroll-generator configuration
+# Docs: https://github.com/Scrumdapp/tools/tree/main/tools/pgroll-generator
+#
+# All paths are relative to this file.
+
+[source]
+# Directories scanned for JPA entities.  Both Java and Kotlin are supported.
+roots = ["src/main/java", "src/main/kotlin"]
+include = ["**/*.java", "**/*.kt"]
+exclude = [".git/**", "build/**", "target/**", "out/**", "bin/**", "node_modules/**", "generated/**", "test/**", "tests/**"]
+
+[migrations]
+# pgroll migration directory.  Generated files use the V001__name.yaml format.
+directory = "migrations"
+filename = "V{version:03d}__{name}.yaml"
+start_version = 1
+
+# Destructive changes are refused unless explicitly enabled.
+allow_drop_table = false
+allow_drop_column = false
+allow_drop_sequence = false
+allow_drop_index = true
+
+[naming]
+# "spring" reproduces SpringPhysicalNamingStrategy (camelCase -> snake_case).
+strategy = "spring"
+apply_to_explicit = true
+primary_key = "pk_{table}"
+foreign_key = "fk_{table}_{column}"
+unique = "uk_{table}_{columns}"
+index = "idx_{table}_{columns}"
+check = "ck_{table}_{columns}"
+max_identifier_length = 63
+
+[sequences]
+# Hibernate 6 creates one sequence per entity: <table>_seq, INCREMENT BY 50.
+# Use "single" for Hibernate 5 / Spring Boot 2 (hibernate_sequence).
+# Use "none" when sequences are managed outside pgroll.
+mode = "per-entity"
+pattern = "{table}_seq"
+allocation_size = 50
+initial_value = 1
+single_name = "hibernate_sequence"
+auto_strategy = "sequence"
+hibernate_major = 6
+create = true
+ownership = false
+
+[types]
+decimal_precision = 38
+decimal_scale = 2
+lob = "oid"
+enum_ordinal = "smallint"
+enum_string = "varchar(255)"
+json = "jsonb"
+lowercase_column_definition = true
+
+# [types.mappings]
+# "com.example.Money" = "numeric(19,4)"
+
+# [migrations.add_column_up]
+# "integer" = "0"
+# "varchar" = "''"

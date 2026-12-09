@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.spring") version "2.4.21"
-    id("org.springframework.boot") version "4.1.3"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("plugin.jpa") version "2.4.21"
 }
@@ -25,7 +25,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.scrumdapp:error-handling-package:0.0.1")
+    implementation("com.scrumdapp.pkgs:error-handling-package:1.0.0")
+    implementation("com.scrumdapp.pkgs:kafka:0.0.11")
     implementation("com.scrumdapp:passport-plugin:0.0.3")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
