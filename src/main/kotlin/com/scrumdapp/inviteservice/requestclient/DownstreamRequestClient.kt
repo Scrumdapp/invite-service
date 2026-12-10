@@ -1,6 +1,6 @@
 package com.scrumdapp.inviteservice.requestclient
 
-import com.scrumdapp.errorhandling.mvc.exceptions.DownstreamServiceUnavailableException
+import com.scrumdapp.pkgs.errorhandling.mvc.exceptions.DownstreamServiceUnavailableException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod

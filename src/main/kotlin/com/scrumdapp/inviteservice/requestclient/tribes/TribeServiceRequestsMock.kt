@@ -27,19 +27,7 @@ class TribeServiceRequestsMock(): TribeServiceRequests {
         )
     }
 
-    override fun addTribeCoach(
-        invite: TribeInvite,
-        userId: Long
-    ): TribeServiceInviteResponse {
-        logger.info("Sending request to join tribe ${invite.tribeId}, with tribe ${invite.tribeId}")
-        return TribeServiceInviteResponse(
-            invite.tribeId,
-            "Last space",
-            null,
-            3,
-            listOf(1, 42, 69),
-            true
-        )
+    override fun getTribeGroups(tribeId: Long): List<Long> {
+        return listOf(1, 2, 3, 6)
     }
-
 }

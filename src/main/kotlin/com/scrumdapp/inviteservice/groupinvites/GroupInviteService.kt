@@ -1,24 +1,24 @@
 package com.scrumdapp.inviteservice.groupinvites
 
-import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationException
-import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationFieldError
+import com.scrumdapp.pkgs.errorhandling.mvc.exceptions.validation.ValidationException
+import com.scrumdapp.pkgs.errorhandling.mvc.exceptions.validation.ValidationFieldError
 import com.scrumdapp.inviteservice.common.AcceptInviteDto
 import com.scrumdapp.inviteservice.common.CreateInviteDto
 import com.scrumdapp.inviteservice.groupinvites.dto.GroupInviteResponse
 import com.scrumdapp.inviteservice.encryption.EncryptionService
 import com.scrumdapp.inviteservice.exceptions.InvalidPasswordException
 import com.scrumdapp.inviteservice.exceptions.InviteNotFoundException
-import com.scrumdapp.inviteservice.requestclient.groups.GroupServiceRequests
 import com.scrumdapp.inviteservice.utils.localDateTimeOfString
+import com.scrumdapp.passportplugin.jwt.PassportContent
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 @Service
 class GroupInviteService(
+    private val groupInviteSagaflow: GroupInviteSagaflow,
     private val groupInviteRepository: GroupInviteRepository,
     private val encryptionService: EncryptionService,
-    private val groupServiceRequests: GroupServiceRequests,
 ) {
     fun createGroupInvite(groupId: Long, dto: CreateInviteDto): GroupInviteResponse {
         val now = LocalDateTime.now(ZoneId.of("UTC"))
@@ -58,7 +58,8 @@ class GroupInviteService(
         if (invite == null || !invite.isValid()) throw InviteNotFoundException()
         if (!encryptionService.matches(dto.password, invite.passwordHash)) throw InvalidPasswordException()
 
-        groupServiceRequests.joinGroup(invite, invite.groupId)
+        val userId = PassportContent.fromStaticSecurityContext().userId
+        groupInviteSagaflow.execute(GroupInviteSagaData(userId, invite.groupId))
     }
 
     fun deleteGroupInvite(inviteId: Long) {

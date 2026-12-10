@@ -1,13 +1,12 @@
 package com.scrumdapp.inviteservice.tribeinvites
 
-import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationException
-import com.scrumdapp.errorhandling.mvc.exceptions.validation.ValidationFieldError
+import com.scrumdapp.pkgs.errorhandling.mvc.exceptions.validation.ValidationException
+import com.scrumdapp.pkgs.errorhandling.mvc.exceptions.validation.ValidationFieldError
 import com.scrumdapp.inviteservice.encryption.EncryptionService
 import com.scrumdapp.inviteservice.exceptions.InvalidPasswordException
 import com.scrumdapp.inviteservice.exceptions.InviteNotFoundException
 import com.scrumdapp.inviteservice.common.AcceptInviteDto
 import com.scrumdapp.inviteservice.common.CreateInviteDto
-import com.scrumdapp.inviteservice.requestclient.groups.GroupServiceRequests
 import com.scrumdapp.inviteservice.requestclient.tribes.TribeServiceRequests
 import com.scrumdapp.inviteservice.tribeinvites.dto.TribeInviteResponse
 import com.scrumdapp.inviteservice.utils.localDateTimeOfString
@@ -18,10 +17,10 @@ import java.time.ZoneId
 
 @Service
 class TribeInviteService(
+    private val tribeInviteSagaflow: TribeInviteSagaflow,
     private val tribeInviteRepository: TribeInviteRepository,
     private val encryptionService: EncryptionService,
     private val tribeServiceRequests: TribeServiceRequests,
-    private val groupServiceRequests: GroupServiceRequests
 ) {
 
     fun getTribeInvites(tribeId: Long): List<TribeInviteResponse> {
@@ -75,11 +74,7 @@ class TribeInviteService(
         }
 
         val userId = PassportContent.fromStaticSecurityContext().userId
-        val tribeResponse = tribeServiceRequests.addTribeCoach(invite, userId)
-
-        // Candidate for optimization (:
-        for (groupId in tribeResponse.groupIds) {
-            groupServiceRequests.joinGroup(invite, groupId)
-        }
+        val groupIds = tribeServiceRequests.getTribeGroups(invite.tribeId)
+        tribeInviteSagaflow.execute(TribeInviteSagaData(userId, invite.tribeId, groupIds))
     }
 }

@@ -18,8 +18,7 @@ class TribeServiceRequestsImpl(
         return client.performRequest(HttpMethod.GET, "$tribeServiceUrl/tribes")
     }
 
-    override fun addTribeCoach(invite: TribeInvite, userId: Long): TribeServiceInviteResponse {
-        val safetyCode = safetyCodeService.createCode(invite)
-        return client.performRequest(HttpMethod.POST, "$tribeServiceUrl/tribes/${invite.tribeId}/coach?token=$safetyCode")
+    override fun getTribeGroups(tribeId: Long): List<Long> {
+        return client.performRequest(HttpMethod.GET, "$tribeServiceUrl/interal/tribes/$tribeId/groups")
     }
 }
