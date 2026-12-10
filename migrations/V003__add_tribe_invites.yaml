@@ -25,24 +25,5 @@ operations:
           name: pk_tribe_invites
           type: primary_key
       name: tribe_invites
-  - alter_column:
-      table: invite_safety_codes
-      column: group_invite_id
-      type: bigint
-      nullable: true
-      references:
-        name: fk_invite_safety_codes_group_invite_id
-        table: group_invites
-        column: id
-      up: CAST(group_invite_id AS bigint)
-      down: COALESCE(CAST(group_invite_id AS int), 0)
-  - add_column:
-      table: invite_safety_codes
-      column:
-        name: tribe_invite_id
-        nullable: true
-        type: bigint
-        references:
-          name: fk_invite_safety_codes_tribe_invite_id
-          table: tribe_invites
-          column: id
+  - drop_table:
+      name: invite_safety_codes
