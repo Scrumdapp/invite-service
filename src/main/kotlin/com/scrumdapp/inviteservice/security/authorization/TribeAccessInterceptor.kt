@@ -1,8 +1,7 @@
 package com.scrumdapp.inviteservice.security.authorization
 
-import com.scrumdapp.errorhandling.security.exceptions.ForbiddenException
+import com.scrumdapp.pkgs.errorhandling.security.exceptions.ForbiddenException
 import com.scrumdapp.inviteservice.requestclient.tribes.TribeServiceRequests
-import com.scrumdapp.passportplugin.jwt.PassportContent
 import com.scrumdapp.passportplugin.utils.getTemplateVariables
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse

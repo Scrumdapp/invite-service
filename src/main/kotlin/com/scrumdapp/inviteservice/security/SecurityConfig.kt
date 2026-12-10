@@ -1,13 +1,12 @@
 package com.scrumdapp.inviteservice.security
 
-import com.scrumdapp.errorhandling.security.CustomAccessDeniedHandler
-import com.scrumdapp.errorhandling.security.CustomAuthenticationEntrypoint
-import com.scrumdapp.errorhandling.security.useExceptionHandling
+import com.scrumdapp.pkgs.errorhandling.security.CustomAccessDeniedHandler
+import com.scrumdapp.pkgs.errorhandling.security.CustomAuthenticationEntrypoint
+import com.scrumdapp.pkgs.errorhandling.security.useExceptionHandling
 import com.scrumdapp.passportplugin.filters.PassportAuthFilter
 import com.scrumdapp.passportplugin.filters.usePassport
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
