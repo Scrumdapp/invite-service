@@ -8,5 +8,5 @@ interface TribeInviteRepository: JpaRepository<TribeInvite, Long> {
 
     fun findAllByTribeId(tribeId: Long): List<TribeInvite>
 
-    fun findByToken(token: String): TribeInvite?
+    fun findByTokenAndTribeId(token: String, tribeId: Long): TribeInvite?
 }

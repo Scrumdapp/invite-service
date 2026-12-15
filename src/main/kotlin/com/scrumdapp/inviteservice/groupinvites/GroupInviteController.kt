@@ -39,19 +39,21 @@ class InviteController(
     }
 
     // Maybe only the token here? This would mean we could generalize the endpoint for both groups & tribes
-    @GetMapping("/accept/{token}")
+    @GetMapping("/{groupId}/accept/{token}")
     fun getById(
+        @PathVariable groupId: Long,
         @PathVariable token: String,
     ): GroupInviteResponse{
-        return inviteService.getGroupInviteByToken(token)
+        return inviteService.getGroupInviteByToken(token, groupId)
     }
 
-    @PostMapping("/accept")
+    @PostMapping("/{groupId}/accept")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun accept(
+        @PathVariable groupId: Long,
         @RequestBody @Valid dto: AcceptInviteDto,
     ) {
-        inviteService.acceptGroupInvite(dto)
+        inviteService.acceptGroupInvite(dto, groupId)
     }
 
     @DeleteMapping("/{groupId}")

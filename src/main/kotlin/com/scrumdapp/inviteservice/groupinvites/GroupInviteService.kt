@@ -46,15 +46,15 @@ class GroupInviteService(
         return groupInviteRepository.findAllByGroupId(groupId).map { it.toResponseDto() }
     }
 
-    fun getGroupInviteByToken(token: String): GroupInviteResponse {
-        val invite = groupInviteRepository.findByToken(token)
+    fun getGroupInviteByToken(token: String, groupId: Long): GroupInviteResponse {
+        val invite = groupInviteRepository.findByTokenAndGroupId(token, groupId)
         if (invite == null || !invite.isValid()) throw InviteNotFoundException()
 
         return invite.toResponseDto()
     }
 
-    fun acceptGroupInvite(dto: AcceptInviteDto) {
-        val invite = groupInviteRepository.findByToken(dto.token)
+    fun acceptGroupInvite(dto: AcceptInviteDto, groupId: Long) {
+        val invite = groupInviteRepository.findByTokenAndGroupId(dto.token, groupId)
         if (invite == null || !invite.isValid()) throw InviteNotFoundException()
         if (!encryptionService.matches(dto.password, invite.passwordHash)) throw InvalidPasswordException()
 

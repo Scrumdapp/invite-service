@@ -48,18 +48,20 @@ class TribeInviteController(
         return tribeInviteService.deleteTribeInvite(tribeId, inviteId)
     }
 
-    @GetMapping("/accept/{token}")
+    @GetMapping("/{tribeId}/accept/{token}")
     fun getTribeInvite(
+        @PathVariable("tribeId") tribeId: Long,
         @PathVariable("token") token: String
     ): TribeInviteResponse {
-        return tribeInviteService.getTribeInvite(token)
+        return tribeInviteService.getTribeInvite(token, tribeId)
     }
 
-    @PostMapping("/accept")
+    @PostMapping("/{tribeId}/accept")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun acceptTribeInvite(
+        @PathVariable("tribeId") tribeId: Long,
         @Valid @RequestBody dto: AcceptInviteDto
     ) {
-        tribeInviteService.acceptTribeInvite(dto)
+        tribeInviteService.acceptTribeInvite(dto, tribeId)
     }
 }

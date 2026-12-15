@@ -27,8 +27,8 @@ class TribeInviteService(
         return tribeInviteRepository.findAllByTribeId(tribeId).map { it.toInviteResponse() }
     }
 
-    fun getTribeInvite(token: String): TribeInviteResponse {
-        val invite = tribeInviteRepository.findByToken(token)
+    fun getTribeInvite(token: String, tribeId: Long): TribeInviteResponse {
+        val invite = tribeInviteRepository.findByTokenAndTribeId(token, tribeId)
 
         if (invite == null || !invite.isValid()) {
             throw InviteNotFoundException()
@@ -63,8 +63,8 @@ class TribeInviteService(
         tribeInviteRepository.deleteById(inviteId)
     }
 
-    fun acceptTribeInvite(dto: AcceptInviteDto) {
-        val invite = tribeInviteRepository.findByToken(dto.token)
+    fun acceptTribeInvite(dto: AcceptInviteDto, tribeId: Long) {
+        val invite = tribeInviteRepository.findByTokenAndTribeId(dto.token, tribeId)
         if (invite == null || !invite.isValid()) {
             throw InviteNotFoundException()
         }
