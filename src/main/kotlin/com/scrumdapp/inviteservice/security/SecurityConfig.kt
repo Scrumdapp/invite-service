@@ -1,12 +1,12 @@
 package com.scrumdapp.inviteservice.security
 
-import com.scrumdapp.inviteservice.exceptions.CustomAccessDeniedHandler
-import com.scrumdapp.inviteservice.exceptions.CustomAuthEntryPointHandler
+import com.scrumdapp.pkgs.errorhandling.security.CustomAccessDeniedHandler
+import com.scrumdapp.pkgs.errorhandling.security.CustomAuthenticationEntrypoint
+import com.scrumdapp.pkgs.errorhandling.security.useExceptionHandling
 import com.scrumdapp.passportplugin.filters.PassportAuthFilter
 import com.scrumdapp.passportplugin.filters.usePassport
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
@@ -14,7 +14,9 @@ import org.springframework.security.web.SecurityFilterChain
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
-    private val passportAuthFilter: PassportAuthFilter
+    private val passportAuthFilter: PassportAuthFilter,
+    private val authEntryPointHandler: CustomAuthenticationEntrypoint,
+    private val accessDeniedHandler: CustomAccessDeniedHandler
 ) {
 
     @Bean
@@ -22,18 +24,14 @@ class SecurityConfig(
         http
             .csrf { it.disable() }
             .usePassport(passportAuthFilter)
+            .useExceptionHandling(authEntryPointHandler, accessDeniedHandler)
             .authorizeHttpRequests { auth ->
                 auth
-                    .requestMatchers(HttpMethod.GET, "/invites/{inviteId}").hasAnyAuthority("STUDENT", "COACH")
-                    .requestMatchers(HttpMethod.POST, "/invites/{inviteId}/accept").hasAnyAuthority("STUDENT","COACH")
-                    .requestMatchers(HttpMethod.GET, "/invites").hasAnyAuthority("COACH")
-                    .requestMatchers(HttpMethod.POST, "/invites").hasAnyAuthority("COACH")
-                    .requestMatchers(HttpMethod.DELETE, "/invites/{inviteId}").hasAnyAuthority("COACH")
-                    .requestMatchers(HttpMethod.GET, "/invites/safety").hasAnyAuthority("STUDENT", "COACH")
-            }
-            .exceptionHandling { ex -> ex
-                .authenticationEntryPoint(CustomAuthEntryPointHandler())
-                .accessDeniedHandler(CustomAccessDeniedHandler())
+                    .requestMatchers("/invites/groups/{groupId}").hasAuthority("COACH")
+                    .requestMatchers("/invites/groups/accept/**").hasAnyAuthority("STUDENT", "COACH")
+                    .requestMatchers("/invites/tribes/{inviteId}").hasAuthority("COACH")
+                    .requestMatchers("/invites/tribes/accept/**").hasAuthority("COACH")
+                    .requestMatchers("/invites/safety").hasAnyAuthority("STUDENT", "COACH")
             }
         return http.build()
     }

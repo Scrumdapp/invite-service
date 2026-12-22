@@ -1,0 +1,29 @@
+operations:
+  - create_table:
+      columns:
+        - name: tribe_id
+          type: bigint
+        - name: password_hash
+          type: varchar(255)
+        - name: expires_at
+          type: timestamp(6)
+        - name: id
+          type: bigint
+          generated:
+            identity:
+              user_specified_values: BY DEFAULT
+        - name: token
+          type: varchar(255)
+          unique: true
+        - name: is_active
+          type: boolean
+        - name: created_at
+          type: timestamp(6)
+      constraints:
+        - columns:
+            - id
+          name: pk_tribe_invites
+          type: primary_key
+      name: tribe_invites
+  - drop_table:
+      name: invite_safety_codes
